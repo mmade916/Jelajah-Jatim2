@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah Jatim: Kuis Tebak Daerah (Aktif)</title>
+    <style>
+        /* ==================================== */
+        /* === RESET & FONT === */
+        /* ==================================== */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0; 
+            /* Catatan: 'jatim_background.jpg' harus tersedia di direktori yang sama */
+            background-image: url('jatim_background.jpg'); 
+            background-size: cover;       
+            background-repeat: no-repeat; 
+            background-position: center;  
+            background-attachment: fixed; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        /* ==================================== */
+        /* === CONTAINER & SCREEN LAYOUT === */
+        /* ==================================== */
+        .container {
+            width: 100%;
+            max-width: 550px; 
+            background: #F5DEB3; 
+            border: 10px solid #8B4513; 
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6); 
+            text-align: center;
+            animation: fadeInScale 0.8s ease-out; 
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .screen.active {
+            display: block;
+            opacity: 1;
+        }
+
+        h1, h2 {
+            font-family: 'Poppins', 'Arial', sans-serif;
+            font-weight: 700;
+            color: #4D2600;
+            text-shadow: 3px 3px #fff;
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 3em; 
+        }
+        h2 {
+            font-size: 1.8em;
+        }
+
+        /* ==================================== */
+        /* === TOMBOL (BUTTON) AKTIF === */
+        /* ==================================== */
+        .btn {
+            display: block;
+            width: 90%;
+            margin: 15px auto;
+            padding: 18px 20px;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #4D2600;
+            background-color: #F0E68C; 
+            border: 4px solid #8B4513;
+            border-radius: 50px;
+            cursor: pointer; /* Kursor dikembalikan */
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+            text-transform: uppercase;
+            box-shadow: 0 4px #8B4513; 
+            position: relative;
+            /* PROPERTI INI DIHAPUS agar tombol aktif kembali */
+            /* pointer-events: none; */ 
+        }
+        .btn:hover:not(:disabled) {
+            background-color: #FFFACD; 
+            transform: translateY(-2px);
+            box-shadow: 0 7px #8B4513;
+        }
+        .btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px #8B4513;
+        }
+
+        /* ==================================== */
+        /* === QUIZ SCREEN & OPTIONS === */
+        /* ==================================== */
+        #question-image {
+            width: 100%;
+            max-width: 480px;
+            height: 250px; 
+            object-fit: cover;
+            border-radius: 15px;
+            border: 4px solid #8B4513;
+            margin-bottom: 20px;
+            background-color: #ccc; 
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            margin: 0; 
+            border-radius: 15px; 
+            box-shadow: 0 3px #8B4513;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px #8B4513;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 2px #8B4513;
+        }
+
+
+        /* Feedback Jawaban */
+        .option-btn.correct {
+            background-color: #4CAF50 !important; 
+            border-color: #388E3C; 
+            color: white;
+            animation: bounceIn 0.5s ease;
+        }
+        .option-btn.wrong {
+            background-color: #F44336 !important; 
+            border-color: #D32F2F; 
+            color: white;
+            animation: shake 0.5s ease;
+        }
+        .option-btn:disabled {
+            opacity: 0.9;
+            cursor: default;
+            box-shadow: 0 3px #8B4513; 
+        }
+        /* Mengatur ulang tombol non-jawaban yang disabled */
+        .option-btn:disabled:not(.correct):not(.wrong) {
+            background-color: #F0E68C; /* Kembali ke warna normal */
+            color: #4D2600;
+            border-color: #8B4513;
+        }
+
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);}
+            20%, 60% {transform: translateX(-5px);}
+            40%, 80% {transform: translateX(5px);}
+        }
+
+
+        #next-btn {
+            background-color: #29B6F6; 
+            border-color: #0288D1;
+            box-shadow: 0 4px #0288D1;
+            color: white;
+            display: none; 
+            margin-top: 30px;
+        }
+        #next-btn:hover {
+            box-shadow: 0 7px #0288D1;
+        }
+        #next-btn:active {
+            box-shadow: 0 2px #0288D1;
+        }
+
+
+        /* ==================================== */
+        /* === END SCREEN & KARAKTER === */
+        /* ==================================== */
+        #score-display {
+            font-size: 4.5em; 
+            font-weight: bold;
+            margin: 20px 0 10px;
+            color: #8B0000; 
+            text-shadow: 4px 4px #F0E68C;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        #score-text {
+            font-size: 1.6em;
+            color: #4D2600;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        
+        #character {
+            width: 150px; 
+            height: auto; 
+            margin: 20px auto 30px;
+            display: block;
+            position: relative;
+            animation: character-move 2s infinite ease-in-out alternate; 
+            transform-origin: bottom center;
+        }
+
+        @keyframes character-move {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(2deg); 
+            }
+            100% {
+                transform: translateY(0px) rotate(-2deg);
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <audio id="background-music" loop>
+        <source src="music.mp4" type="audio/mpeg"> 
+    </audio>
+    <audio id="correct-sound" src="correct.mp3"></audio>
+    <audio id="wrong-sound" src="wrong.mp3"></audio>
+
+    <div class="container">
+
+        <div id="start-screen" class="screen active">
+            <h1>JELAJAH JATIM</h1>
+            <h2>Kuis Tebak Daerah</h2>
+            
+            <img id="character" src="karakter-jatim.png" alt="Maskot Jelajah Jatim"> 
+            
+            <button id="start-btn" class="btn">▶️ MULAI BERMAIN</button>
+            <button class="btn" onclick="window.close()">❌ KELUAR APLIKASI</button> 
+            <p style="font-size: 0.9em; margin-top: 20px; color: #8B4513;">*Musik akan dimainkan setelah menekan tombol 'Mulai'.</p>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <h2 id="question-number">Soal 1 / 8</h2>
+            <img id="question-image" src="" alt="Landmark Jawa Timur">
+            <div id="options-container">
+                </div>
+            <button id="next-btn" class="btn">LANJUT KE SOAL BERIKUTNYA ▶️</button>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h2>🏆 SELAMAT! SKOR AKHIRMU:</h2>
+            <h1 id="score-display">0 / 8</h1>
+            <p id="score-text"></p>
+            <button id="restart-btn" class="btn">🔁 MULAI ULANG</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==================================== */
+        /* === JAVASCRIPT GAME LOGIC (AKTIF) === */
+        /* ==================================== */
+
+        // Data Soal
+        let originalQuestions = [
+            { image: "Surabaya.jpeg", options: ["Malang", "Surabaya", "Gresik", "Sidoarjo"], answer: "Surabaya" },
+            { image: "Kediri.jpeg", options: ["Madiun", "Tulungagung", "Kediri", "Jombang"], answer: "Kediri" },
+            { image: "Sumenep.jpeg", options: ["Probolinggo", "Malang", "Pasuruan", "Sumenep"], answer: "Sumenep" },
+            { image: "Blitar.jpeg", options: ["Mojokerto", "Banyuwangi", "Trenggalek", "Blitar"], answer: "Blitar" },
+            { image: "Ngawi.jpeg", options: ["Ponorogo", "Ngawi", "Magetan", "Bojonegoro"], answer: "Ngawi" },
+            { image: "Batu.jpeg", options: ["Batu", "Pasuruan", "Probolinggo", "Lumajang"], answer: "Batu" },
+            { image: "Nganjuk.jpeg", options: ["Lamongan", "Tuban", "Sumenep", "Nganjuk"], answer: "Nganjuk" },
+            { image: "Pacitan.jpeg", options: ["Pacitan", "Bondowoso", "Situbondo", "Gresik"], answer: "Pacitan" },
+            { image: "Banyuwangi.jpeg", options: ["Banyuwangi", "Jember", "Malang", "Madura"], answer: "Banyuwangi" }
+        ];
+
+        // Variabel Game Global
+        let questions = []; 
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false; // Flag untuk mencegah jawaban ganda
+
+        // Elemen DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionImage = document.getElementById('question-image');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionNumber = document.getElementById('question-number');
+        const scoreText = document.getElementById('score-text');
+        
+        // Elemen Audio
+        const bgMusic = document.getElementById('background-music');
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+
+        // Helper: Fungsi untuk mengacak array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Helper: Fungsi untuk mengganti layar dengan transisi
+        function switchScreen(activeScreen) {
+            [startScreen, quizScreen, endScreen].forEach(screen => {
+                screen.classList.remove('active');
+            });
+            activeScreen.classList.add('active');
+        }
+
+        // 1. Memulai Game
+        function startGame() {
+            // Aktifkan musik
+            bgMusic.play().catch(error => {
+                console.log("Autoplay musik dicegah. Mulai setelah interaksi pengguna pertama.");
+            }); 
+            
+            // Inisialisasi Game
+            questions = [...originalQuestions]; 
+            shuffleArray(questions); // Acak urutan soal
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            nextBtn.style.display = 'none';
+            
+            switchScreen(quizScreen);
+            showQuestion();
+        }
+
+        // 2. Menampilkan Pertanyaan
+        function showQuestion() {
+            // Reset elemen & flag
+            optionsContainer.innerHTML = '';
+            nextBtn.style.display = 'none';
+            isAnswered = false;
+
+            let currentQuestion = questions[currentQuestionIndex];
+            
+            // Update Nomor Soal
+            questionNumber.innerText = `Soal ${currentQuestionIndex + 1} / ${questions.length}`;
+
+            // Tampilkan gambar soal dengan transisi
+            questionImage.style.opacity = 0;
+            setTimeout(() => {
+                questionImage.src = currentQuestion.image; 
+                questionImage.style.opacity = 1;
+            }, 50); 
+            
+            // Acak opsi jawaban
+            let shuffledOptions = [...currentQuestion.options];
+            shuffleArray(shuffledOptions);
+
+            // Buat tombol pilihan ganda dan pasang Event Listener
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.toUpperCase(); 
+                button.classList.add('btn', 'option-btn');
+                // Event Listener diaktifkan kembali
+                button.addEventListener('click', () => selectAnswer(button, option, currentQuestion.answer));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // 3. Memilih Jawaban
+        function selectAnswer(button, selectedOption, correctAnswer) {
+            if (isAnswered) return; 
+            isAnswered = true;
+
+            // Nonaktifkan semua tombol pilihan
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                // Tandai jawaban yang benar 
+                if (btn.innerText === correctAnswer.toUpperCase()) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Cek jawaban
+            if (selectedOption === correctAnswer) {
+                score++;
+                button.classList.add('correct');
+                correctSound.currentTime = 0; 
+                correctSound.play(); 
+            } else {
+                button.classList.add('wrong');
+                wrongSound.currentTime = 0; 
+                wrongSound.play(); 
+            }
+
+            // Tampilkan tombol 'Lanjut'
+            nextBtn.style.display = 'block';
+        }
+
+        // 4. Lanjut ke Soal Berikutnya
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // 5. Menampilkan Layar Akhir
+        function showEndScreen() {
+            bgMusic.pause();
+            bgMusic.currentTime = 0; 
+            
+            switchScreen(endScreen);
+            
+            scoreDisplay.innerText = `${score} / ${questions.length}`;
+            
+            let percentage = (score / questions.length) * 100;
+            let feedback = '';
+
+            if (percentage === 100) {
+                feedback = "👑 MASTER! Kamu adalah Raja/Ratu Pengetahuan Jatim!";
+            } else if (percentage >= 80) {
+                feedback = "👏 Luar Biasa! Pengetahuan Jatim-mu sangat hebat!";
+            } else if (percentage >= 50) {
+                feedback = "👍 Bagus! Tingkatkan lagi pengetahuanmu tentang Jatim.";
+            } else {
+                feedback = "🤔 Ayo belajar lagi! Jawa Timur punya banyak kejutan.";
+            }
+            scoreText.innerText = feedback;
+        }
+
+
+        // Event Listeners utama diaktifkan kembali
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', startGame);
+
+        // Memastikan kuis siap dengan menampilkan pertanyaan pertama (walaupun masih di start screen)
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hanya inisialisasi untuk memastikan data gambar terload dengan benar
+            shuffleArray(questions);
+            currentQuestionIndex = 0;
+            
+            let initialQuestion = questions[0];
+            questionNumber.innerText = `Soal 1 / ${questions.length}`;
+            questionImage.src = initialQuestion.image;
+            
+            // Buat opsi dummy di awal agar layout terlihat
+            optionsContainer.innerHTML = '';
+            let shuffledOptions = [...initialQuestion.options];
+            shuffleArray(shuffledOptions);
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.toUpperCase(); 
+                button.classList.add('btn', 'option-btn');
+                button.disabled = true; // Nonaktifkan sementara di Start Screen
+                optionsContainer.appendChild(button);
+            });
+            switchScreen(startScreen); 
+        });
+
+    </script>
+
+</body>
+</html>
